@@ -116,7 +116,7 @@ const PrintableSPB = React.forwardRef(({ data }, ref) => {
       >
         <div style={{ width: "13.3mm", textAlign: "center" }}>N.7</div>
         <div style={{ width: "12.1mm", textAlign: "center" }}>K.M.17</div>
-        <div style={{ width: "12.1mm", textAlign: "center" }}>{data.spb?.no_spb}0</div>
+        <div style={{ width: "12.1mm", textAlign: "center" }}>{data.spb?.no_spb}</div>
         <div style={{ width: "12.1mm", textAlign: "center" }}>{bulan}</div>
         <div style={{ width: "12.1mm", textAlign: "center" }}>{tahun}</div>
       </div>

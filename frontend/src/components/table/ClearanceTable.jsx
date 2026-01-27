@@ -47,7 +47,7 @@ const ActionDropdown = ({ item, onSuccess }) => {
       <button
         ref={triggerRef}
         onClick={() => setIsOpen(!isOpen)}
-        className="p-2 rounded-md hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+        className="p-1 rounded-md hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
       >
         <MoreDotIcon className="h-5 w-5 text-gray-500" />
       </button>
@@ -72,8 +72,7 @@ const ActionDropdown = ({ item, onSuccess }) => {
 };
 
 const getSortIcon = (columnKey, sortConfig) => {
-    const baseClasses = "ml-2 h-4 w-4 inline-block flex-none rounded";
-    
+    const baseClasses = "ml-1 h-3 w-3 inline-block flex-none rounded";
     if (!sortConfig || sortConfig.key !== columnKey) {
         return (
             <svg xmlns="http://www.w3.org/2000/svg" className={`${baseClasses} text-gray-300`} viewBox="0 0 20 20" fill="currentColor">
@@ -81,18 +80,9 @@ const getSortIcon = (columnKey, sortConfig) => {
             </svg>
         );
     }
-
-    if (sortConfig.direction === 'ASC') {
-        return (
-            <svg xmlns="http://www.w3.org/2000/svg" className={`${baseClasses} text-indigo-600 bg-indigo-50`} viewBox="0 0 20 20" fill="currentColor">
-                 <path d="M3 10h14l-7-7-7 7z" />
-            </svg>
-        );
-    } 
-    
     return (
-        <svg xmlns="http://www.w3.org/2000/svg" className={`${baseClasses} text-indigo-600 bg-indigo-50`} viewBox="0 0 20 20" fill="currentColor">
-            <path d="M3 10h14l-7 7-7-7z" />
+        <svg xmlns="http://www.w3.org/2000/svg" className={`${baseClasses} text-indigo-600`} viewBox="0 0 20 20" fill="currentColor">
+             <path d={sortConfig.direction === 'ASC' ? "M3 10h14l-7-7-7 7z" : "M3 10h14l-7 7-7-7z"} />
         </svg>
     );
 };
@@ -101,12 +91,8 @@ const ClearanceTable = ({ clearanceItems = [], onSuccess, onSort, sortConfig }) 
   
   const renderHeader = (label, sortKey) => (
     <th 
-        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 hover:text-gray-700 select-none transition-colors group"
-        onClick={() => {
-            if (onSort) {
-                onSort(sortKey);
-            }
-        }}
+        className="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-tight cursor-pointer hover:bg-gray-100 select-none transition-colors"
+        onClick={() => onSort && onSort(sortKey)}
     >
         <div className="flex items-center">
             {label}
@@ -120,42 +106,41 @@ const ClearanceTable = ({ clearanceItems = [], onSuccess, onSort, sortConfig }) 
       <table className="min-w-full divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>
-            {renderHeader("Nomor SPB", "no_spb")}
-            {renderHeader("Nama Kapal", "nama_kapal")}
+            {renderHeader("No.Register", "no_urut")}
+            {renderHeader("No. SPB", "no_spb")}
+            {renderHeader("No. PPK", "ppk")}
+            {renderHeader("Kapal", "nama_kapal")}
             {renderHeader("Nahkoda", "nama_nahkoda")}
             {renderHeader("Tujuan", "tujuan_akhir")}
-            {renderHeader("Tgl Brngkt", "tanggal_berangkat")}
-            {renderHeader("Waktu Brngkt", "pukul_kapal_berangkat")}
+            {renderHeader("Tgl", "tanggal_berangkat")}
+            {renderHeader("Waktu", "pukul_kapal_berangkat")}
             {renderHeader("Agen", "nama_agen")}
-            
-            <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Aksi
-            </th>
+            <th className="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
           </tr>
         </thead>
-        <tbody className="bg-white divide-y divide-gray-200">
+        <tbody className="bg-white divide-y divide-gray-200 text-sm">
           {clearanceItems?.length > 0 ? (
             clearanceItems.map((item) => (
               <tr key={item.id_perjalanan} className="hover:bg-gray-50 transition-colors">
-                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{item.spb?.no_spb || '-'}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{item.kapal?.nama_kapal || '-'}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{item.nahkoda?.nama_nahkoda || '-'}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{item.tujuan_akhir?.nama_kecamatan || '-'}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <td className="px-3 py-3 whitespace-nowrap text-gray-600">{item.no_urut || '-'}</td>
+                <td className="px-3 py-3 whitespace-nowrap font-medium text-gray-900">{item.spb?.no_spb || '-'}</td>
+                <td className="px-3 py-3 whitespace-nowrap text-gray-500">{item.ppk || '-'}</td>
+                <td className="px-3 py-3 whitespace-nowrap text-gray-500">{item.kapal?.nama_kapal || '-'}</td>
+                <td className="px-3 py-3 whitespace-nowrap text-gray-500">{item.nahkoda?.nama_nahkoda || '-'}</td>
+                <td className="px-3 py-3 whitespace-nowrap text-gray-500">{item.tujuan_akhir?.nama_kecamatan || '-'}</td>
+                <td className="px-3 py-3 whitespace-nowrap text-gray-500">
                   {item.tanggal_berangkat ? new Date(item.tanggal_berangkat).toLocaleDateString('en-GB').replace(/\//g, '-') : '-'}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{item.pukul_kapal_berangkat || '-'}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{item.agen?.nama_agen || '-'}</td>
-                <td className="px-6 py-4 flex justify-end">
+                <td className="px-3 py-3 whitespace-nowrap text-gray-500 text-center">{item.pukul_kapal_berangkat || '-'}</td>
+                <td className="px-3 py-3 whitespace-nowrap text-gray-500">{item.agen?.nama_agen || '-'}</td>
+                <td className="px-3 py-3 flex justify-end">
                   <ActionDropdown item={item} onSuccess={onSuccess} />
                 </td>
               </tr>
             ))
           ) : (
             <tr>
-              <td colSpan="8" className="px-6 py-4 text-center text-sm text-gray-500 italic">
-                Tidak ada data clearance yang cocok dengan filter.
-              </td>
+              <td colSpan="10" className="px-3 py-4 text-center text-gray-500 italic">Tidak ada data clearance yang cocok.</td>
             </tr>
           )}
         </tbody>
