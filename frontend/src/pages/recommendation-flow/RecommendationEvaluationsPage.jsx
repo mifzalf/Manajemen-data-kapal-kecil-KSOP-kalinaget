@@ -6,7 +6,6 @@ import { RecommendationFlowNav } from '../../components/navigation/Recommendatio
 import { Button } from '../../components/ui/Button'
 import { DropdownSelect } from '../../components/ui/DropdownSelect'
 import { PageHeader } from '../../components/ui/PageHeader'
-import { ProgressIndicator } from '../../components/ui/ProgressIndicator'
 import { SectionCard } from '../../components/ui/SectionCard'
 import { useAlternatives } from '../../features/alternatives/useAlternatives'
 import { useCriteriaWithSubCriteria } from '../../features/criteria/useCriteria'
@@ -77,13 +76,11 @@ export function RecommendationEvaluationsPage() {
   const criteria = criteriaQuery.data || []
   const alternatives = alternativesQuery.data || []
   const rows = overview.data || []
+  const overviewById = new Map(rows.map((row) => [row.id, row]))
   const variables = variablesQuery.data || []
   const rbsEvaluations = rbsEvaluationsQuery.data || []
   const rbsEvaluationsByVariable = new Map(rbsEvaluations.map((item) => [item.rule_variable_id, item]))
 
-  const totalCompleted = rows.reduce((sum, row) => sum + row.completed, 0)
-  const totalExpected = rows.reduce((sum, row) => sum + row.expected, 0)
-  const completeness = totalExpected ? Math.round((totalCompleted / totalExpected) * 100) : 0
   const topsisEvaluationsByCriteria = new Map((selectedOverview?.evaluations || []).map((item) => [item.criteria_id, item]))
 
   const handleSelectSubCriteria = async (criteriaItem, subCriteriaId) => {
@@ -141,29 +138,17 @@ export function RecommendationEvaluationsPage() {
 
       <SectionCard title="Pilih alternatif">
         <div className="alternative-chip-list">
-          {alternatives.map((alternative) => (
-            <button key={alternative.id} type="button" className={`decision-model-tab ${selectedId === alternative.id ? 'active' : ''}`} onClick={() => setSelectedAlternativeId(alternative.id)}>
-              {alternative.name}
-            </button>
-          ))}
+          {alternatives.map((alternative) => {
+            const row = overviewById.get(alternative.id)
+            const count = row ? `${row.completed}/${row.expected}` : ''
+            return (
+              <button key={alternative.id} type="button" className={`decision-model-tab ${selectedId === alternative.id ? 'active' : ''}`} onClick={() => setSelectedAlternativeId(alternative.id)}>
+                {alternative.name} {count}
+              </button>
+            )
+          })}
         </div>
       </SectionCard>
-
-      <div className="content-grid two-column">
-        <SectionCard title="Cakupan TOPSIS">
-          <ProgressIndicator value={completeness} label="Cakupan TOPSIS" hint={`${totalCompleted} sel terisi dari ${totalExpected} sel yang diharapkan.`} tone={completeness === 100 ? 'success' : 'warning'} />
-        </SectionCard>
-        <SectionCard title="Kesiapan matriks">
-          <div className="rule-condition-list">
-            {rows.map((row) => (
-              <div key={row.id} className="rule-condition-item">
-                <strong>{row.name}</strong>
-                <span>{row.completed}/{row.expected} terisi</span>
-              </div>
-            ))}
-          </div>
-        </SectionCard>
-      </div>
 
       <SectionCard title={selectedAlternative ? `RBS — ${selectedAlternative.name}` : 'Evaluasi Kelayakan'} description="Isi fakta bertipe untuk setiap variabel rule yang berlaku pada alternatif ini.">
         <div className="rule-evaluation-grid">

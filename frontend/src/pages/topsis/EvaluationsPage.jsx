@@ -5,7 +5,6 @@ import { LoadingState } from '../../components/feedback/LoadingState'
 import { Button } from '../../components/ui/Button'
 import { DropdownSelect } from '../../components/ui/DropdownSelect'
 import { PageHeader } from '../../components/ui/PageHeader'
-import { ProgressIndicator } from '../../components/ui/ProgressIndicator'
 import { SectionCard } from '../../components/ui/SectionCard'
 import { useAlternatives } from '../../features/alternatives/useAlternatives'
 import { useCriteriaWithSubCriteria } from '../../features/criteria/useCriteria'
@@ -37,9 +36,7 @@ export function EvaluationsPage() {
 
   const criteria = criteriaQuery.data || []
   const rows = overview.data || []
-  const totalCompleted = rows.reduce((sum, row) => sum + row.completed, 0)
-  const totalExpected = rows.reduce((sum, row) => sum + row.expected, 0)
-  const completeness = totalExpected ? Math.round((totalCompleted / totalExpected) * 100) : 0
+  const overviewById = new Map(rows.map((row) => [row.id, row]))
   const evaluationsByCriteria = new Map((selectedOverview?.evaluations || []).map((item) => [item.criteria_id, item]))
 
   const handleSelectSubCriteria = async (criteriaItem, subCriteriaId) => {
@@ -75,27 +72,16 @@ export function EvaluationsPage() {
   return (
     <div className="page-stack">
       <PageHeader eyebrow="Evaluasi TOPSIS" title="Isi evaluasi TOPSIS" />
-      <div className="content-grid two-column">
-        <SectionCard title="Kelengkapan">
-          <ProgressIndicator value={completeness} label="Cakupan evaluasi" hint={`${totalCompleted} sel terisi dari ${totalExpected} sel yang diharapkan.`} tone={completeness === 100 ? 'success' : 'warning'} />
-          <div className="alternative-chip-list">
-            {(alternativesQuery.data || []).map((alternative) => (
-              <button key={alternative.id} type="button" className={`decision-model-tab ${selectedId === alternative.id ? 'active' : ''}`} onClick={() => setSelectedAlternativeId(alternative.id)}>
-                {alternative.name}
-              </button>
-            ))}
-          </div>
-        </SectionCard>
-        <SectionCard title="Kesiapan matriks">
-          <div className="rule-condition-list">
-            {rows.map((row) => (
-              <div key={row.id} className="rule-condition-item">
-                <strong>{row.name}</strong>
-                <span>{row.completed}/{row.expected} terisi</span>
-              </div>
-            ))}
-          </div>
-        </SectionCard>
+      <div className="alternative-chip-list">
+        {(alternativesQuery.data || []).map((alternative) => {
+          const row = overviewById.get(alternative.id)
+          const count = row ? `${row.completed}/${row.expected}` : ''
+          return (
+            <button key={alternative.id} type="button" className={`decision-model-tab ${selectedId === alternative.id ? 'active' : ''}`} onClick={() => setSelectedAlternativeId(alternative.id)}>
+              {alternative.name} {count}
+            </button>
+          )
+        })}
       </div>
 
       <SectionCard title={selectedAlternative ? `Matriks untuk ${selectedAlternative.name}` : 'Matriks evaluasi'}>
